@@ -1,0 +1,18 @@
+-r requirements.txt
+torch
+torchvision
+transformers
+huggingface-hub
+Pillow
+ftfy
+regex
+prettytable
+kagglehub
+gdown
+timm
+einops
+PyYAML
+easydict
+tensorboard
+tqdm
+scipy

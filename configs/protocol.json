@@ -1,0 +1,13 @@
+{
+  "centre": 0.44,
+  "slope": 1,
+  "constant": 0.33,
+  "seeds": [
+    42,
+    1024,
+    2026
+  ],
+  "epochs": 3,
+  "slots": 8,
+  "dimension": 512
+}
