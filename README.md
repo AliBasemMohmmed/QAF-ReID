@@ -36,24 +36,6 @@ assert np.isclose(w_l[0], 0.44) and w_l[1] > w_l[0]
 
 Open [QAF_ReID.ipynb](notebooks/QAF_ReID.ipynb) in Jupyter for the complete walkthrough. In Colab, open the notebook and upload an archive named `/content/QAF-ReID.zip` containing a top-level `QAF-ReID/` directory. Keep `TRAIN=False`, `DEV=None`, `FOLDS=None` and `RSTP={}` for the demo. The last cell reads historical study results from a CSV.
 
-## Architecture
-
-```mermaid
-flowchart TD
-    G["Gallery images"] --> B["B · CLIP ViT-B/16"]
-    G --> L["L · CLIP ViT-L/14"]
-    Q["Full text query"] --> B
-    Q --> L
-    B --> ZB["Global and part matching → standardized B scores"]
-    L --> ZL["Global and part matching → standardized L scores"]
-    ZB --> M["Compare ranking margins"]
-    ZL --> M
-    M --> W["Sigmoid gate · one weight per query"]
-    ZB --> F["Weighted sum"]
-    ZL --> F
-    W --> F
-    F --> R["Ranked gallery images"]
-```
 
 Each branch compares overall appearance with the full description and matches local details through eight pairs of 512-dimensional slots. Its score combines global similarity with three times the weighted part similarity. The B-branch uses a released PLOT model. The L-branch uses a fine-tuned ViT-L/14 model with part modules initialized from the reference model.
 
@@ -77,10 +59,7 @@ Three-run means in percent, rounded to two decimals. Each run was scored separat
 | Evaluation | B training data | L training data | Rank-1 | mAP |
 |---|---|---|---:|---:|
 | CUHK-PEDES test | CUHK-PEDES | CUHK-PEDES | 75.78 | 68.50 |
-| RSTPReid transfer | CUHK-PEDES | CUHK-PEDES | 57.70 | 44.48 |
 | RSTPReid test | RSTPReid | CUHK-PEDES | 63.33 | 50.32 |
-
-Both RSTPReid evaluations use the same gallery. In transfer, adaptive weighting improved Rank-1 by 0.63 percentage points and mAP by 0.47 points over 67/33. With the RSTPReid-trained B-branch, the corresponding differences were −0.22 and −0.03 points. Both confidence intervals in the latter setting included zero.
 
 ## Replay saved scores
 
@@ -98,15 +77,6 @@ The common NPZ schema contains `B_scores`, `L_seed42`, `L_seed1024`, `L_seed2026
 
 [Evaluation](evaluation/metrics.py) computes Rank-1, Rank-5, Rank-10 and mAP. Paired intervals resample identities 10,000 times. Sorting and numerical precision can affect ties. The [weight histogram](visualization/weights.py) shows the final seed.
 
-## Training and original experiments
-
-Use a fresh Colab GPU runtime. Install [Colab dependencies](requirements-colab.txt) from the project root. Review [bootstrap.py](training/bootstrap.py) and [lock_inputs.py](training/lock_inputs.py) before enabling training. The bootstrap mounts Drive, installs dependencies and restores files.
-
-The original workspace expects `MyDrive/ForenReID/PLOT_official_assets`, bootstrap backups, PLOT source and checkpoints, `CUHK_strict_load_audit.json`, `training_protocol_v1` manifests, reviewed captions and the `target_dev_review_152770f2a4b9` sample manifest. These assets are excluded. Dependency files do not pin the full original environment.
-
-1. Set `TRAIN=True` after preparing those assets. The notebook loads the reference model and launches [training](training/train.py). Supply DEV separately for replay.
-2. The [original training script](training/full_slot_backbones_dev.py) uses three epochs per seed (42, 1024, 2026). Its SHA-256 prefix is `66ca315724cc`. Training labels A and B refer to ViT-B/16 and ViT-L/14 respectively. **Training B supplies the paper’s L-branch.** The matched A runs are separate from the released B-branch.
-3. For independent RSTPReid reproduction, review the [baseline notebook](notebooks/PLOT_RSTP_Test_Fixed.ipynb) and [three-seed notebook](notebooks/RSTP_Mixed_Test_3Seeds.ipynb). Use separate sessions and set `ALLOW_RSTP_RUN=True` in a new first cell only after checking prerequisites. Preserve completed reports.
 
 ## Repository guide
 
@@ -128,6 +98,6 @@ The transfer and figure scripts require session variables and saved artifacts. T
 
 **Manuscript:** Ali B. Mohammed and Hussam J. Mohammed, “QAF-ReID: Query-Adaptive Score Fusion for Text-to-Image Person Retrieval.”
 
-The study uses CLIP and PLOT for retrieval, LLaVA-NeXT for supplementary training descriptions and Grounding DINO for the separate person-selection pilot. Third-party materials remain subject to the providers’ terms.
+The study uses CLIP and VIT for retrieval, LLaVA-NeXT for supplementary training descriptions and Grounding DINO for the separate person-selection pilot. Third-party materials remain subject to the providers’ terms.
 
 **Corresponding author:** Ali B. Mohammed · University of Anbar, Iraq · [ali25c1006@uoanbar.edu.iq](mailto:ali25c1006@uoanbar.edu.iq)
